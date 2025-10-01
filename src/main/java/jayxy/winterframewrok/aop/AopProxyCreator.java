@@ -92,6 +92,10 @@ public class AopProxyCreator {
                 .anyMatch(advisor -> hasMatchingMethod(advisor.getPointcut(), beanClass));
 
         if (needProxy) {
+            Class<?>[] interfaces = beanClass.getInterfaces();
+            if (interfaces.length == 0) {
+                throw new IllegalStateException("目标类" + beanClass.getName() + "未实现接口，无法使用JDK代理");
+            }
             Advisor[] advisorArray = advisors.toArray(new Advisor[0]);
             return new DynamicAopProxy(bean, advisorArray).getProxy();
 
